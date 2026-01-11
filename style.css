@@ -1,0 +1,425 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@100;400;700&family=JetBrains+Mono:wght@200;800&display=swap');
+
+:root {
+    --neon-cyan: #00ffff;
+    --neon-magenta: #ff00ff;
+    --neon-green: #00ff00;
+    --neon-orange: #ff8000;
+    --dark-bg: #0a0a0a;
+    --grid-color: rgba(0, 255, 255, 0.1);
+    --hud-border: rgba(0, 255, 255, 0.3);
+    --scan-line: rgba(0, 255, 255, 0.05);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    background: 
+        radial-gradient(ellipse at center, rgba(0, 255, 255, 0.03) 0%, transparent 50%),
+        linear-gradient(90deg, var(--scan-line) 50%, transparent 50%),
+        linear-gradient(var(--dark-bg) 0%, #1a0a1a 100%);
+    background-size: 100% 100%, 4px 4px, 100% 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--neon-cyan);
+    overflow: hidden;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            rgba(0, 255, 255, 0.02) 2px,
+            rgba(0, 255, 255, 0.02) 4px
+        );
+    pointer-events: none;
+    z-index: 1;
+    animation: scanlines 2s linear infinite;
+}
+
+@keyframes scanlines {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(4px); }
+}
+
+.container {
+    text-align: center;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 3em;
+    margin-bottom: 10px;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    text-shadow: 
+        0 0 10px var(--neon-cyan),
+        0 0 20px var(--neon-cyan),
+        0 0 40px var(--neon-cyan);
+    animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes titleGlow {
+    from {
+        text-shadow: 
+            0 0 10px var(--neon-cyan),
+            0 0 20px var(--neon-cyan),
+            0 0 40px var(--neon-cyan);
+    }
+    to {
+        text-shadow: 
+            0 0 5px var(--neon-cyan),
+            0 0 15px var(--neon-cyan),
+            0 0 25px var(--neon-cyan),
+            0 0 35px var(--neon-magenta);
+    }
+}
+
+.instruction {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 200;
+    font-size: 1.1em;
+    margin-bottom: 30px;
+    color: var(--neon-green);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+    animation: instructionPulse 2s ease-in-out infinite;
+}
+
+@keyframes instructionPulse {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+}
+
+.game-area {
+    position: relative;
+    display: inline-block;
+    background: 
+        linear-gradient(45deg, rgba(0, 255, 255, 0.05) 0%, rgba(255, 0, 255, 0.05) 100%),
+        radial-gradient(ellipse at center, rgba(0, 255, 255, 0.1) 0%, transparent 70%);
+    border: 2px solid var(--hud-border);
+    border-radius: 0;
+    padding: 25px;
+    box-shadow: 
+        0 0 20px rgba(0, 255, 255, 0.3),
+        inset 0 0 20px rgba(0, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.game-area::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        linear-gradient(90deg, transparent 0%, var(--hud-border) 50%, transparent 100%),
+        linear-gradient(0deg, transparent 0%, var(--hud-border) 50%, transparent 100%);
+    background-size: 20px 20px;
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.game-area::after {
+    content: 'NEURAL CIRCLE ANALYSIS';
+    position: absolute;
+    top: -2px;
+    left: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7em;
+    font-weight: 400;
+    color: var(--neon-cyan);
+    background: var(--dark-bg);
+    padding: 0 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+#canvas {
+    border: 1px solid var(--neon-cyan);
+    border-radius: 0;
+    background: 
+        radial-gradient(ellipse at center, rgba(0, 20, 20, 0.9) 0%, rgba(0, 10, 10, 0.95) 100%),
+        linear-gradient(45deg, rgba(0, 255, 255, 0.02) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(0, 255, 255, 0.02) 25%, transparent 25%);
+    background-size: 100% 100%, 20px 20px, 20px 20px;
+    cursor: crosshair;
+    display: block;
+    box-shadow: 
+        0 0 30px rgba(0, 255, 255, 0.4),
+        inset 0 0 50px rgba(0, 255, 255, 0.1);
+    position: relative;
+    z-index: 1;
+}
+
+.center-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    background: var(--neon-magenta);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow: 
+        0 0 15px var(--neon-magenta),
+        0 0 30px var(--neon-magenta),
+        0 0 45px rgba(255, 0, 255, 0.3);
+    animation: targetPulse 1.5s ease-in-out infinite;
+    z-index: 2;
+}
+
+.center-dot::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255, 0, 255, 0.3);
+    border-radius: 50%;
+    animation: targetRings 2s linear infinite;
+}
+
+.center-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 50px;
+    height: 50px;
+    border: 1px solid rgba(255, 0, 255, 0.2);
+    border-radius: 50%;
+    animation: targetRings 2s linear infinite 1s;
+}
+
+@keyframes targetPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.2); }
+}
+
+@keyframes targetRings {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+}
+
+.score-container {
+    margin-top: 30px;
+}
+
+.score {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 2.2em;
+    margin-bottom: 20px;
+    padding: 20px 40px;
+    background: 
+        linear-gradient(45deg, rgba(0, 255, 255, 0.1) 0%, rgba(255, 0, 255, 0.1) 100%);
+    border: 2px solid var(--hud-border);
+    border-radius: 0;
+    display: inline-block;
+    min-width: 350px;
+    transition: all 0.3s ease;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    position: relative;
+    overflow: hidden;
+}
+
+.score::before {
+    content: 'ACCURACY_RATING';
+    position: absolute;
+    top: -1px;
+    left: 10px;
+    font-size: 0.3em;
+    font-weight: 400;
+    color: var(--neon-green);
+    background: var(--dark-bg);
+    padding: 0 5px;
+    letter-spacing: 0.05em;
+}
+
+.score.perfect {
+    background: 
+        linear-gradient(45deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 255, 0, 0.2) 100%);
+    color: #ffd700;
+    border-color: #ffd700;
+    animation: perfectGlow 1s infinite alternate;
+    box-shadow: 
+        0 0 30px rgba(255, 215, 0, 0.5),
+        inset 0 0 30px rgba(255, 215, 0, 0.1);
+}
+
+.score.excellent {
+    color: var(--neon-green);
+    border-color: var(--neon-green);
+    box-shadow: 
+        0 0 20px rgba(0, 255, 0, 0.3),
+        inset 0 0 20px rgba(0, 255, 0, 0.1);
+}
+
+.score.good {
+    color: var(--neon-cyan);
+    border-color: var(--neon-cyan);
+    box-shadow: 
+        0 0 15px rgba(0, 255, 255, 0.3),
+        inset 0 0 15px rgba(0, 255, 255, 0.1);
+}
+
+.score.poor {
+    color: #ff4444;
+    border-color: #ff4444;
+    box-shadow: 
+        0 0 15px rgba(255, 68, 68, 0.3),
+        inset 0 0 15px rgba(255, 68, 68, 0.1);
+    animation: errorFlicker 0.5s ease-in-out 3;
+}
+
+@keyframes perfectGlow {
+    from {
+        box-shadow: 
+            0 0 30px rgba(255, 215, 0, 0.5),
+            inset 0 0 30px rgba(255, 215, 0, 0.1);
+    }
+    to {
+        box-shadow: 
+            0 0 50px rgba(255, 215, 0, 0.8),
+            inset 0 0 50px rgba(255, 215, 0, 0.2);
+    }
+}
+
+@keyframes errorFlicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.reset-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    background: 
+        linear-gradient(45deg, rgba(0, 255, 255, 0.1) 0%, rgba(255, 0, 255, 0.1) 100%);
+    color: var(--neon-cyan);
+    border: 2px solid var(--hud-border);
+    padding: 15px 30px;
+    border-radius: 0;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    position: relative;
+    overflow: hidden;
+}
+
+.reset-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.reset-btn:hover {
+    background: 
+        linear-gradient(45deg, rgba(0, 255, 255, 0.2) 0%, rgba(255, 0, 255, 0.2) 100%);
+    box-shadow: 
+        0 0 20px rgba(0, 255, 255, 0.4),
+        inset 0 0 20px rgba(0, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.reset-btn:hover::before {
+    left: 100%;
+}
+
+.reset-btn:active {
+    transform: translateY(0);
+    box-shadow: 
+        0 0 10px rgba(0, 255, 255, 0.3),
+        inset 0 0 10px rgba(0, 255, 255, 0.1);
+}
+
+.glitch-effect {
+    animation: glitch 0.3s ease-in-out;
+}
+
+@keyframes glitch {
+    0%, 100% { 
+        transform: translate(0);
+        filter: hue-rotate(0deg);
+    }
+    20% { 
+        transform: translate(-2px, 2px);
+        filter: hue-rotate(90deg);
+    }
+    40% { 
+        transform: translate(-2px, -2px);
+        filter: hue-rotate(180deg);
+    }
+    60% { 
+        transform: translate(2px, 2px);
+        filter: hue-rotate(270deg);
+    }
+    80% { 
+        transform: translate(2px, -2px);
+        filter: hue-rotate(360deg);
+    }
+}
+
+@media (max-width: 600px) {
+    h1 {
+        font-size: 2.2em;
+    }
+    
+    #canvas {
+        width: 350px;
+        height: 350px;
+    }
+    
+    .score {
+        font-size: 1.8em;
+        min-width: 280px;
+        padding: 15px 25px;
+    }
+    
+    .game-area {
+        padding: 15px;
+    }
+}
